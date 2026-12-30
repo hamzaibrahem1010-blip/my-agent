@@ -1,21 +1,28 @@
-name: build-apk
-on: [push, workflow_dispatch]
+
+name: Build Abdo APK
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: unzip -o my_agent.zip
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
-      - run: gradle assembleDebug
-        working-directory: android
+          gradle-version: '8.9'
+      - name: Build APK
+        working-directory: AbdoAndroidProject
+        run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: MyAgent-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Abdo-Android-APK
+          path: AbdoAndroidProject/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
