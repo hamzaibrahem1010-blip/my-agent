@@ -5,17 +5,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o my_agent.zip
+      - run: unzip -o abdo.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.7'
-      - run: gradle assembleDebug
-        working-directory: android
+          java-version: '21'
+      - run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-37" "build-tools;36.0.0" || true
+      - run: bash gradlew --no-daemon assembleDebug
+        working-directory: abdo
       - uses: actions/upload-artifact@v4
         with:
-          name: MyAgent-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: Abdo-apk
+          path: abdo/app/build/outputs/apk/debug/app-debug.apk
