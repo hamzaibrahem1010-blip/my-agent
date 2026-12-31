@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tablet Simulator - My Agent</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .scene {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .ipad {
+            width: 380px;
+            height: 540px;
+            background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+            border-radius: 32px;
+            padding: 14px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.05), inset 0 1px 0 rgba(255,255,255,0.1);
+            position: relative;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .ipad.landscape { width: 540px; height: 380px; }
+
+        .ipad-screen {
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .ipad-camera {
+            position: absolute;
+            top: 20px; left: 50%;
+            transform: translateX(-50%);
+            width: 8px; height: 8px;
+            background: radial-gradient(circle, #333, #111);
+            border-radius: 50%;
+            z-index: 100;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 18px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            position: relative;
+            z-index: 10;
+        }
+
+        .home-screen {
+            padding: 15px;
+            height: calc(100% - 30px);
+            display: flex;
+            flex-direction: column;
+        }
+        .home-screen.hidden { display: none; }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            padding: 15px 0;
+            flex: 1;
+            align-content: start;
+        }
+
+        .app-icon {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .app-icon:hover { transform: scale(1.12); }
+        .app-icon:active { transform: scale(0.92); }
+
+        .icon-img {
+            width: 52px; height: 52px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .icon-mt3 { background: linear-gradient(135deg, #fa709a, #fee140); }
+        .icon-settings { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .icon-photos { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .icon-camera { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .icon-messages { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        .icon-music { background: linear-gradient(135deg, #a18cd1, #fbc2eb); }
+        .icon-browser { background: linear-gradient(135deg, #30cfd0, #330867); }
+        .icon-mail { background: linear-gradient(135deg, #ff9a9e, #fecfef); }
+
+        .app-icon span {
+            color: white;
+            font-size: 10px;
+            text-align: center;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        .dock {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 10px;
+            background: rgba(255,255,255,0.12);
+            backdrop-filter: blur(20px);
+            border-radius: 22px;
+            margin-bottom: 8px;
+        }
+
+        .dock-icon {
+            width: 44px; height: 44px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .dock-icon:hover { transform: scale(1.15); }
+
+        .app-view {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 5;
+        }
+        .app-view.hidden { display: none; }
+
+        .game-container {
+            width: 100%; height: 100%;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, #ff9a56 0%, #ff6b35 100%);
+        }
+        .game-container.green-theme {
+            background: linear-gradient(180deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .game-header {
+            position: absolute;
+            top: 40px; left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 10;
+        }
+
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .combo {
+            font-size: 20px;
+            color: #00d4ff;
+            font-weight: bold;
+            text-shadow: 0 0 10px #00d4ff;
+        }
+
+        .tiles-lane {
+            display: flex;
+            width: 100%; height: 100%;
+            position: absolute;
+            top: 0;
+        }
+
+        .lane {
+            flex: 1;
+            border-left: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        .tile {
+            position: absolute;
+            width: 100%;
+            height: 90px;
+            background: #1a1a2e;
+            border-radius: 4px;
+        }
+
+        .tile.hit {
+            background: #00d4ff !important;
+            box-shadow: 0 0 20px #00d4ff;
+        }
+
+        .tile.miss {
+            background: #ff0040 !important;
+        }
+
+        .hit-line {
+            position: absolute;
+            bottom: 80px;
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.5);
+            z-index: 5;
+        }
+
+        .back-btn {
+            position: absolute;
+            bottom: 20px; left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            z-index: 20;
+        }
+
+        /* Touch Cursor */
+        .touch-cursor {
+            position: absolute;
+            width: 44px; height: 44px;
+            pointer-events: none;
+            z-index: 50;
+            transform: translate(-50%, -50%);
+            transition: left 0.08s ease-out, top 0.08s ease-out;
+        }
+
+        .cursor-ring {
+            position: absolute;
+            width: 100%; height: 100%;
+            border: 3px solid #ff0040;
+            border-radius: 50%;
+            animation: pulse 1.2s infinite;
+        }
+
+        .cursor-dot {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 14px; height: 14px;
+            background: #ff0040;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ff0040;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.8); opacity: 0; }
+        }
+
+        .touch-cursor.tap .cursor-ring { animation: tapAnim 0.3s ease-out; }
+
+        @keyframes tapAnim {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.4); background: rgba(255,0,64,0.4); }
+            100% { transform: scale(1); }
+        }
+
+        .touch-cursor.voice-active .cursor-ring {
+            border-color: #00ff88;
+            animation: voicePulse 0.6s infinite;
+        }
+
+        .touch-cursor.voice-active .cursor-dot {
+            background: #00ff88;
+            box-shadow: 0 0 15px #00ff88;
+        }
+
+        @keyframes voicePulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2.2); opacity: 0; }
+        }
+
+        .comment-bubble {
+            position: absolute;
+            background: rgba(0,0,0,0.75);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            z-index: 40;
+            pointer-events: none;
+            backdrop-filter: blur(10px);
+            white-space: nowrap;
+            transition: opacity 0.3s;
+        }
+        .comment-bubble.hidden { opacity: 0; pointer-events: none; }
+
+        .notification {
+            position: absolute;
+            top: 35px; left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.95);
+            border-radius: 16px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 60;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            min-width: 280px;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+        .notification.hidden { transform: translateX(-50%) translateY(-80px); opacity: 0; pointer-events: none; }
+
+        .notif-icon { font-size: 24px; }
+        .notif-title { font-weight: bold; font-size: 13px; color: #333; }
+        .notif-body { font-size: 12px; color: #666; }
+
+        .voice-status {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.8);
+            color: #00ff88;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            z-index: 55;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            transition: opacity 0.3s;
+        }
+        .voice-status.hidden { opacity: 0; pointer-events: none; }
+
+        .voice-dot {
+            width: 10px; height: 10px;
+            background: #00ff88;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .controls button {
+            background: #222;
+            color: white;
+            border: 1px solid #444;
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .controls button:hover { background: #333; border-color: #666; }
+        .controls button.active { background: #ff0040; border-color: #ff0040; }
+        .controls button.voice-btn { background: #00aa55; border-color: #00ff88; }
+        .controls button.voice-btn.active { background: #00ff88; color: #000; }
+
+        .voice-waves {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 4px;
+            align-items: flex-end;
+            height: 30px;
+            z-index: 55;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .voice-waves.active { opacity: 1; }
+
+        .wave-bar {
+            width: 4px;
+            background: #00ff88;
+            border-radius: 2px;
+            animation: wave 0.8s ease-in-out infinite;
+        }
+        .wave-bar:nth-child(1) { height: 10px; animation-delay: 0s; }
+        .wave-bar:nth-child(2) { height: 20px; animation-delay: 0.1s; }
+        .wave-bar:nth-child(3) { height: 30px; animation-delay: 0.2s; }
+        .wave-bar:nth-child(4) { height: 20px; animation-delay: 0.3s; }
+        .wave-bar:nth-child(5) { height: 10px; animation-delay: 0.4s; }
+
+        @keyframes wave {
+            0%, 100% { transform: scaleY(0.5); }
+            50% { transform: scaleY(1.2); }
+        }
+
+        @media (max-width: 600px) {
+            .ipad { width: 320px; height: 460px; }
+            .ipad.landscape { width: 460px; height: 320px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="scene">
+        <div class="ipad" id="ipad">
+            <div class="ipad-screen" id="screen">
+                <div class="status-bar">
+                    <span class="time" id="clock">٧:٢٣</span>
+                    <span class="icons">📶 🔋</span>
+                </div>
+
+                <div class="home-screen" id="homeScreen">
+                    <div class="app-grid">
+                        <div class="app-icon" data-app="magictiles">
+                            <div class="icon-img icon-mt3">🎹</div>
+                            <span>Magic Tiles 3</span>
+                        </div>
+                        <div class="app-icon" data-app="settings">
+                            <div class="icon-img icon-settings">⚙️</div>
+                            <span>الإعدادات</span>
+                        </div>
+                        <div class="app-icon" data-app="photos">
+                            <div class="icon-img icon-photos">🖼️</div>
+                            <span>الصور</span>
+                        </div>
+                        <div class="app-icon" data-app="camera">
+                            <div class="icon-img icon-camera">📷</div>
+                            <span>الكاميرا</span>
+                        </div>
+                        <div class="app-icon" data-app="messages">
+                            <div class="icon-img icon-messages">💬</div>
+                            <span>الرسائل</span>
+                        </div>
+                        <div class="app-icon" data-app="music">
+                            <div class="icon-img icon-music">🎵</div>
+                            <span>الموسيقى</span>
+                        </div>
+                        <div class="app-icon" data-app="browser">
+                            <div class="icon-img icon-browser">🌐</div>
+                            <span>المتصفح</span>
+                        </div>
+                        <div class="app-icon" data-app="mail">
+                            <div class="icon-img icon-mail">📧</div>
+                            <span>البريد</span>
+                        </div>
+                    </div>
+                    <div class="dock">
+                        <div class="dock-icon">⚙️</div>
+                        <div class="dock-icon">📁</div>
+                        <div class="dock-icon">🎨</div>
+                        <div class="dock-icon">🎵</div>
+                        <div class="dock-icon">📱</div>
+                        <div class="dock-icon">🌐</div>
+                        <div class="dock-icon">📧</div>
+                    </div>
+                </div>
+
+                <div class="app-view hidden" id="magicTilesApp">
+                    <div class="game-container" id="gameContainer">
+                        <div class="game-header">
+                            <span class="score" id="score">0</span>
+                            <span class="combo" id="combo"></span>
+                        </div>
+                        <div class="tiles-lane" id="tilesLane">
+                            <div class="lane" data-lane="0"></div>
+                            <div class="lane" data-lane="1"></div>
+                            <div class="lane" data-lane="2"></div>
+                            <div class="lane" data-lane="3"></div>
+                        </div>
+                        <div class="hit-line"></div>
+                    </div>
+                    <button class="back-btn" id="backBtn">← رجوع</button>
+                </div>
+
+                <div class="touch-cursor" id="touchCursor">
+                    <div class="cursor-ring"></div>
+                    <div class="cursor-dot"></div>
+                </div>
+
+                <div class="voice-waves" id="voiceWaves">
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                    <div class="wave-bar"></div>
+                </div>
+
+                <div class="voice-status hidden" id="voiceStatus">
+                    <div class="voice-dot"></div>
+                    <span id="voiceStatusText">جاري الاستماع...</span>
+                </div>
+
+                <div class="comment-bubble hidden" id="commentBubble">
+                    <span id="commentText"></span>
+                </div>
+
+                <div class="notification hidden" id="notification">
+                    <div class="notif-icon" id="notifIcon">🔔</div>
+                    <div class="notif-content">
+                        <div class="notif-title" id="notifTitle"></div>
+                        <div class="notif-body" id="notifBody"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="ipad-camera"></div>
+        </div>
+
+        <div class="controls">
+            <button id="voiceBtn" class="voice-btn">🎙️ عبده</button>
+            <button id="rotateBtn">🔄 تدوير</button>
+            <button id="autoPlayBtn">▶️ تلقائي</button>
+            <button id="homeBtn">🏠 الرئيسية</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== Elements =====
+        const ipad = document.getElementById('ipad');
+        const screen = document.getElementById('screen');
+        const homeScreen = document.getElementById('homeScreen');
+        const magicTilesApp = document.getElementById('magicTilesApp');
+        const touchCursor = document.getElementById('touchCursor');
+        const commentBubble = document.getElementById('commentBubble');
+        const commentText = document.getElementById('commentText');
+        const notification = document.getElementById('notification');
+        const scoreEl = document.getElementById('score');
+        const comboEl = document.getElementById('combo');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const voiceStatus = document.getElementById('voiceStatus');
+        const voiceStatusText = document.getElementById('voiceStatusText');
+        const voiceWaves = document.getElementById('voiceWaves');
+
+        // ===== State =====
+        let score = 0;
+        let combo = 0;
+        let isAutoPlay = false;
+        let isVoiceActive = false;
+        let gameInterval = null;
+        let tiles = [];
+        let cursorX = 190, cursorY = 270;
+        let targetX = 190, targetY = 270;
+        let recognition = null;
+        let wakeWordDetected = false;
+        let wakeWordTimeout = null;
+
+        // ===== Cursor Animation =====
+        function animateCursor() {
+            cursorX += (targetX - cursorX) * 0.12;
+            cursorY += (targetY - cursorY) * 0.12;
+            touchCursor.style.left = cursorX + 'px';
+            touchCursor.style.top = cursorY + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        screen.addEventListener('mousemove', (e) => {
+            const rect = screen.getBoundingClientRect();
+            targetX = e.clientX - rect.left;
+            targetY = e.clientY - rect.top;
+        });
+
+        screen.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const rect = screen.getBoundingClientRect();
+            targetX = e.touches[0].clientX - rect.left;
+            targetY = e.touches[0].clientY - rect.top;
+        }, { passive: false });
+
+        function tapAt(x, y) {
+            touchCursor.style.left = x + 'px';
+            touchCursor.style.top = y + 'px';
+            cursorX = x;
+            cursorY = y;
+            touchCursor.classList.add('tap');
+            setTimeout(() => touchCursor.classList.remove('tap'), 300);
+        }
+
+        screen.addEventListener('click', (e) => {
+            const rect = screen.getBoundingClientRect();
+            tapAt(e.clientX - rect.left, e.clientY - rect.top);
+        });
+
+        // ===== App Opening =====
+        document.querySelectorAll('.app-icon').forEach(icon => {
+            icon.addEventListener('click', () => {
+                const app = icon.dataset.app;
+                if (app === 'magictiles') {
+                    openApp('magicTilesApp');
+                } else {
+                    showComment('التطبيق قيد التطوير 🚧');
+                }
+            });
+        });
+
+        function openApp(appId) {
+            homeScreen.classList.add('hidden');
+            document.getElementById(appId).classList.remove('hidden');
+            if (appId === 'magicTilesApp') startGame();
+        }
+
+        function goHome() {
+            magicTilesApp.classList.add('hidden');
+            homeScreen.classList.remove('hidden');
+            stopGame();
+        }
+
+        document.getElementById('backBtn').addEventListener('click', goHome);
+        document.getElementById('homeBtn').addEventListener('click', goHome);
+
+        // ===== Rotate =====
+        document.getElementById('rotateBtn').addEventListener('click', () => {
+            ipad.classList.toggle('landscape');
+            showComment(ipad.classList.contains('landscape') ? 'وضع أفقي 🔄' : 'وضع عمودي 📱');
+        });
+
+        // ===== Auto Play =====
+        document.getElementById('autoPlayBtn').addEventListener('click', function() {
+            isAutoPlay = !isAutoPlay;
+            this.classList.toggle('active');
+            this.textContent = isAutoPlay ? '⏸️ إيقاف' : '▶️ تلقائي';
+            if (isAutoPlay) autoPlayLoop();
+        });
+
+        function autoPlayLoop() {
+            if (!isAutoPlay) return;
+            const lanes = document.querySelectorAll('.lane');
+            if (lanes.length === 0) { setTimeout(autoPlayLoop, 500); return; }
+
+            const randomLane = Math.floor(Math.random() * 4);
+            const lane = lanes[randomLane];
+            const screenRect = screen.getBoundingClientRect();
+            const laneRect = lane.getBoundingClientRect();
+
+            const x = laneRect.left - screenRect.left + laneRect.width / 2;
+            const y = laneRect.bottom - screenRect.bottom - 120;
+
+            targetX = x;
+            targetY = y;
+
+            setTimeout(() => {
+                tapAt(x, y);
+                handleTap(randomLane);
+            }, 150);
+
+            setTimeout(autoPlayLoop, 350 + Math.random() * 300);
+        }
+
+        // ===== Voice Control - Web Speech API (FREE, NO API KEY) =====
+        voiceBtn.addEventListener('click', toggleVoice);
+
+        function toggleVoice() {
+            if (isVoiceActive) {
+                stopVoice();
+            } else {
+                startVoice();
+            }
+        }
+
+        function startVoice() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+            if (!SpeechRecognition) {
+                showComment('⚠️ استخدم Chrome للتشغيل الصوتي');
+                return;
+            }
+
+            recognition = new SpeechRecognition();
+            recognition.lang = 'ar-SA';
+            recognition.continuous = true;
+            recognition.interimResults = true;
+
+            recognition.onstart = () => {
+                isVoiceActive = true;
+                voiceBtn.classList.add('active');
+                voiceBtn.textContent = '🔴 إيقاف';
+                voiceStatus.classList.remove('hidden');
+                voiceWaves.classList.add('active');
+                touchCursor.classList.add('voice-active');
+                voiceStatusText.textContent = '🎙️ قل "عبده" ثم الأمر';
+                showComment('🎙️ أنا جاهز! قل "عبده"');
+            };
+
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+
+                const text = transcript.toLowerCase().trim();
+                voiceStatusText.textContent = `🎤 "${text}"`;
+
+                // Check for wake word "عبده"
+                if (text.includes('عبده') || text.includes('عبدو') || text.includes('abdo') || text.includes('abdoh')) {
+                    wakeWordDetected = true;
+                    respondToWakeWord();
+                    
+                    // Clear previous timeout
+                    if (wakeWordTimeout) clearTimeout(wakeWordTimeout);
+                    
+                    // Listen for command for next 5 seconds
+                    wakeWordTimeout = setTimeout(() => {
+                        wakeWordDetected = false;
+                    }, 5000);
+                    
+                    return;
+                }
+
+                // If wake word was detected recently, process command
+                if (wakeWordDetected) {
+                    processCommand(text);
+                    wakeWordDetected = false;
+                }
+            };
+
+            recognition.onerror = (event) => {
+                console.log('Voice error:', event.error);
+                if (event.error === 'no-speech') {
+                    voiceStatusText.textContent = '🎙️ قل "عبده"';
+                } else if (event.error === 'not-allowed') {
+                    showComment('❌ اسمح بالمايكروفون من إعدادات المتصفح');
+                    stopVoice();
+                } else if (event.error === 'network') {
+                    voiceStatusText.textContent = '⚠️ تحقق من الإنترنت';
+                }
+            };
+
+            recognition.onend = () => {
+                if (isVoiceActive) {
+                    try { recognition.start(); } catch(e) {}
+                }
+            };
+
+            try {
+                recognition.start();
+            } catch(e) {
+                showComment('خطأ في بدء الاستماع');
+            }
+        }
+
+        function stopVoice() {
+            isVoiceActive = false;
+            wakeWordDetected = false;
+            voiceBtn.classList.remove('active');
+            voiceBtn.textContent = '🎙️ عبده';
+            voiceStatus.classList.add('hidden');
+            voiceWaves.classList.remove('active');
+            touchCursor.classList.remove('voice-active');
+            if (recognition) {
+                recognition.stop();
+                recognition = null;
+            }
+            if (wakeWordTimeout) clearTimeout(wakeWordTimeout);
+        }
+
+        function respondToWakeWord() {
+            const centerX = screen.offsetWidth / 2;
+            const centerY = screen.offsetHeight / 2;
+            targetX = centerX;
+            targetY = centerY;
+
+            setTimeout(() => tapAt(centerX, centerY), 200);
+
+            const responses = [
+                '🫡 لبيك! أنا هنا',
+                '✅ حاضر! آمرني',
+                '🎯 عبده موجود! شو بدك؟',
+                '💪 أنا جاهز! قولي',
+                '🔴 نعم! أنا أسمعك',
+                '⚡ تفضل! أنا تحت أمرك'
+            ];
+
+            showComment(responses[Math.floor(Math.random() * responses.length)]);
+
+            touchCursor.style.transform = 'translate(-50%, -50%) scale(2)';
+            setTimeout(() => {
+                touchCursor.style.transform = 'translate(-50%, -50%) scale(1)';
+            }, 400);
+        }
+
+        function processCommand(text) {
+            // Open game
+            if (text.includes('لعبة') || text.includes('ماژك') || text.includes('tiles') || text.includes('بلاي')) {
+                openApp('magicTilesApp');
+                showComment('🎹 فتح اللعبة!');
+            }
+            // Go home
+            else if (text.includes('رئيسية') || text.includes('home') || text.includes('رجوع') || text.includes('باك')) {
+                goHome();
+                showComment('🏠 الرئيسية');
+            }
+            // Rotate
+            else if (text.includes('دور') || text.includes('قلب') || text.includes('rotate') || text.includes('لف')) {
+                ipad.classList.toggle('landscape');
+                showComment('🔄 تم التدوير!');
+            }
+            // Auto play
+            else if (text.includes('شغل') || text.includes('تلقائي') || text.includes('auto') || text.includes('ابدأ')) {
+                if (!isAutoPlay) {
+                    isAutoPlay = true;
+                    document.getElementById('autoPlayBtn').classList.add('active');
+                    document.getElementById('autoPlayBtn').textContent = '⏸️ إيقاف';
+                    autoPlayLoop();
+                }
+                showComment('▶️ تشغيل تلقائي!');
+            }
+            // Stop
+            else if (text.includes('وقف') || text.includes('stop') || text.includes('كف')) {
+                isAutoPlay = false;
+                document.getElementById('autoPlayBtn').classList.remove('active');
+                document.getElementById('autoPlayBtn').textContent = '▶️ تلقائي';
+                showComment('⏸️ تم الإيقاف');
+            }
+            // Tap
+            else if (text.includes('اضغط') || text.includes('انقر') || text.includes('tap') || text.includes('نقرة')) {
+                const x = cursorX + (Math.random() - 0.5) * 100;
+                const y = cursorY + (Math.random() - 0.5) * 100;
+                tapAt(x, y);
+                showComment('👆 تم الضغط!');
+            }
+            // Hello
+            else if (text.includes('مرحبا') || text.includes('هلا') || text.includes('hi') || text.includes('hello') || text.includes('أهلا')) {
+                showComment('👋 هلا فيك! كيف أساعدك؟');
+            }
+            // Stop listening
+            else if (text.includes('اسكت') || text.includes('كفى') || text.includes('خلاص')) {
+                stopVoice();
+                showComment('🤫 تم إيقاف الاستماع');
+            }
+            // Unknown
+            else {
+                showComment('🤔 ما فهمت... جرب تاني');
+            }
+        }
+
+        // ===== Magic Tiles Game =====
+        function startGame() {
+            score = 0;
+            combo = 0;
+            updateScore();
+            tiles = [];
+            document.querySelectorAll('.tile').forEach(t => t.remove());
+
+            const container = document.getElementById('gameContainer');
+            if (Math.random() > 0.5) {
+                container.classList.add('green-theme');
+            } else {
+                container.classList.remove('green-theme');
+            }
+
+            gameInterval = setInterval(gameLoop, 16);
+            spawnTile();
+        }
+
+        function stopGame() {
+            clearInterval(gameInterval);
+        }
+
+        function spawnTile() {
+            if (!gameInterval) return;
+            const laneIndex = Math.floor(Math.random() * 4);
+            const lane = document.querySelectorAll('.lane')[laneIndex];
+            const tile = document.createElement('div');
+            tile.className = 'tile';
+            tile.style.top = '-100px';
+            tile.dataset.lane = laneIndex;
+            tile.dataset.hit = 'false';
+            lane.appendChild(tile);
+            tiles.push({ el: tile, lane: laneIndex, y: -100 });
+
+            setTimeout(spawnTile, 500 + Math.random() * 500);
+        }
+
+        function gameLoop() {
+            const screenHeight = screen.offsetHeight;
+
+            tiles.forEach((tile, i) => {
+                tile.y += 3;
+                tile.el.style.top = tile.y + 'px';
+
+                if (tile.y > screenHeight && tile.el.dataset.hit === 'false') {
+                    tile.el.classList.add('miss');
+                    combo = 0;
+                    updateScore();
+                    setTimeout(() => tile.el.remove(), 300);
+                }
+
+                if (tile.y > screenHeight + 120) {
+                    if (tile.el.parentNode) tile.el.remove();
+                    tiles.splice(i, 1);
+                }
+            });
+        }
+
+        function handleTap(laneIndex) {
+            const hitY = screen.offsetHeight - 170;
+
+            const tile = tiles.find(t =>
+                t.lane === laneIndex &&
+                Math.abs(t.y - hitY) < 130 &&
+                t.el.dataset.hit === 'false'
+            );
+
+            if (tile) {
+                tile.el.dataset.hit = 'true';
+                tile.el.classList.add('hit');
+                combo++;
+                score += 10 + combo;
+                updateScore();
+
+                if (combo > 2 && combo % 5 === 0) {
+                    showComment(getRandomComment());
+                }
+
+                setTimeout(() => {
+                    if (tile.el.parentNode) tile.el.remove();
+                }, 200);
+            }
+        }
+
+        function updateScore() {
+            scoreEl.textContent = score;
+            if (combo > 2) {
+                comboEl.textContent = combo + ' COOL!';
+            } else {
+                comboEl.textContent = '';
+            }
+        }
+
+        document.querySelectorAll('.lane').forEach(lane => {
+            lane.addEventListener('click', () => {
+                handleTap(parseInt(lane.dataset.lane));
+            });
+        });
+
+        // ===== Comments =====
+        const comments = [
+            'ولك لا تقاااارن يا جاهل...',
+            'ولك قوت به على ايدك قوت',
+            'يسلمو 🔥',
+            'رائع!',
+            'ماشاء الله',
+            'استمر! 💪',
+            'أحسنت 👏',
+            'ممتاز ⭐',
+            'قوي! 💯'
+        ];
+
+        function showComment(text) {
+            commentText.textContent = text;
+            commentBubble.classList.remove('hidden');
+            commentBubble.style.right = '15px';
+            commentBubble.style.bottom = '90px';
+
+            setTimeout(() => {
+                commentBubble.classList.add('hidden');
+            }, 2500);
+        }
+
+        function getRandomComment() {
+            return comments[Math.floor(Math.random() * comments.length)];
+        }
+
+        // ===== Notifications =====
+        function showNotification(title, body, icon = '🔔') {
+            document.getElementById('notifTitle').textContent = title;
+            document.getElementById('notifBody').textContent = body;
+            document.getElementById('notifIcon').textContent = icon;
+            notification.classList.remove('hidden');
+
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 4000);
+        }
+
+        const notifList = [
+            { title: 'Free Secret. #locket', body: 'غريث: ...', icon: '🔒' },
+            { title: 'wehdat_79', body: 'Mahmod Ayash +10 من الرسائل الجديدة', icon: '📱' },
+            { title: 'Instagram', body: 'لديك 3 إشعارات جديدة', icon: '📸' },
+            { title: 'WhatsApp', body: 'أحمد: وينك؟', icon: '💬' }
+        ];
+
+        setInterval(() => {
+            if (Math.random() > 0.6) {
+                const n = notifList[Math.floor(Math.random() * notifList.length)];
+                showNotification(n.title, n.body, n.icon);
+            }
+        }, 10000);
+
+        // ===== Clock =====
+        function updateClock() {
+            const now = new Date();
+            const h = now.getHours();
+            const m = now.getMinutes().toString().padStart(2, '0');
+            const arabicNums = n => n.toString().split('').map(d => '٠١٢٣٤٥٦٧٨٩'[parseInt(d)]).join('');
+            document.getElementById('clock').textContent = `${arabicNums(h)}:${arabicNums(m)}`;
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // ===== Welcome =====
+        setTimeout(() => {
+            showComment('🎙️ اضغط "عبده" للتحكم بالصوت!');
+        }, 1500);
+    </script>
+</body>
+</html>
