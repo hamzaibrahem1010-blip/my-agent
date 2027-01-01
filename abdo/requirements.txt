@@ -1,0 +1,4 @@
+pyautogui
+pyperclip
+pillow
+google-genai>=1.5,<2
